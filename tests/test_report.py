@@ -19,14 +19,17 @@ def test_render_lists_findings_and_counts_ok() -> None:
 
 def test_clean_device_has_no_change_summary() -> None:
     text = render_site("berlin", [_result("sw-1", (), {})], 20)
-    assert "## Clean devices (1)" in text
+    assert "Clean devices" not in text
     assert "## sw-1 " not in text
     assert "changes" not in text
 
 
-def test_filename_has_date_and_slug(tmp_path: Path) -> None:
-    path = write_site_report(tmp_path, "berlin", [], 20, today=date(2025, 5, 12))
-    assert path.name == "2025-05-12-berlin.md"
+def test_path_has_date_dir_and_slug(tmp_path: Path) -> None:
+    results = [_result("sw-1", ("Gi1/0/48",), {})]
+    path = write_site_report(tmp_path, "berlin", results, 20, today=date(2025, 5, 12))
+    assert path is not None
+    assert path == tmp_path / "2025-05-12" / "berlin.md"
+    assert path.exists()
 
 
 def test_long_missing_list_is_collapsed() -> None:
@@ -48,3 +51,10 @@ def test_wrong_interfaces_show_their_type() -> None:
     assert "- `Po1` (lag)" in text
     assert "- `Te2/1/1` (10gbase-x-sfpp)" in text
     assert "- `Te2/1/2` (unknown type)" in text
+
+
+def test_no_file_for_site_without_findings(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    assert write_site_report(out, "berlin", [_result("sw-1", (), {})], 20) is None
+    assert write_site_report(out, "berlin", [], 20) is None
+    assert not out.exists()

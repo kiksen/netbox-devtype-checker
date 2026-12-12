@@ -65,7 +65,7 @@ All keys are optional; whatever is not set is not filtered. The example skips ma
 | `--all`              | Check all sites (alternative to `--siteslug`) |
 | `--compare-types`    | Also compare the interface type (default: names only) |
 | `--changes <n>`      | Last n changes per device with deviations, counted per user (default 20, 0 = off) |
-| `--refresh`          | Ignore the device type cache and reload it |
+| `--refresh`          | Ignore the device type cache (valid for 24 h) and reload it, e.g. after changing a device type template |
 | `--output-dir <dir>` | Target folder for the reports (default `output`) |
 
 Exit code: `0` no deviations, `1` deviations found, `2` error in invocation or configuration.
@@ -80,9 +80,9 @@ While running, `ndc` prints each device as it is checked (`site [3/42] device-na
 
 ## Output
 
-The result is saved as a Markdown file in `output/` (the folder is in `.gitignore`). One file is created per site, e.g. `output/<YYYY-MM-DD>-<siteslug>.md`, with one section per device. With `--all`, one file per site is created.
+Reports are saved as Markdown in `output/` (the folder is in `.gitignore`), one file per site and day: `output/<YYYY-MM-DD>/<siteslug>.md`. The folders are created as needed, so older runs stay as history. A second run on the same day overwrites that day's file. Each file has one section per device with deviations. Sites without any deviations get no file (the summary table shows `-`).
 
-Only deviations are listed per device. Matching interfaces are not listed individually, only counted. Devices without deviations are collected at the end under "Clean devices". Consecutive interfaces (three or more) are folded into ranges (`Gi1/0/10-24`). Wrong interfaces are listed with their NetBox type in parentheses, so the type can be added to `interface_filter` directly.
+Only deviations are listed per device. Matching interfaces are not listed individually, only counted. Devices without deviations are not listed. Consecutive interfaces (three or more) are folded into ranges (`Gi1/0/10-24`). Wrong interfaces are listed with their NetBox type in parentheses, so the type can be added to `interface_filter` directly.
 
 Every device is checked individually, including stack / virtual chassis members. For members, the VC position determines the first digit of the interface names: the template describes member 1 (`Gi1/0/1`), at position 2 `Gi2/0/1` is expected, at position 3 `Gi3/0/4` and so on. This also works for four-part names (`Gi2/0/3/1`). Names with fewer than three numbers (e.g. `Gi0/0`) are left unchanged. The device heading shows the position (`/ VC Member Position 2`).
 
@@ -105,10 +105,6 @@ Interface names are compared exactly (case-sensitive, no abbreviation handling).
 - `GigabitEthernet1/0/99` (1000base-t)
 
 **Last 20 changes** (device and its interfaces, max 20): Max: 19 changes, Christian: 1 change
-
-## Clean devices (1)
-
-sw-berlin-02
 ```
 
 For devices with deviations, the report also contains a line with the last changes per user. Changes to the device and its interfaces (including deleted interfaces) are taken into account.

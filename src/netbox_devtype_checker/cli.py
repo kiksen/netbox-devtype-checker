@@ -126,7 +126,7 @@ def main(
         path = write_site_report(output_dir, site, results, changes)
         flagged = sum(r.comparison.has_findings for r in results)
         any_findings |= flagged > 0
-        table.add_row(site, str(len(results)), str(flagged), str(path))
+        table.add_row(site, str(len(results)), str(flagged), str(path or "-"))
     # Only write when new types were fetched; rewriting would renew the TTL of stale data.
     if set(types) != known:
         save_cache(DEFAULT_CACHE_FILE, _cache_key(cfg), types)
